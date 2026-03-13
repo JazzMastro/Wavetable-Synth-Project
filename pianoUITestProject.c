@@ -11,7 +11,14 @@ int main(int argc, char *argv[]) {
 
     int running = 1;
     SDL_Event event;
-    SDL_FRect square = {270, 190, 100, 100};
+    SDL_FRect KeyC = {575, 100, 60, 200};
+    SDL_FRect KeyD = {513, 100, 60, 200};
+    SDL_FRect KeyE = {451, 100, 60, 200};
+    SDL_FRect KeyF = {389, 100, 60, 200};
+    SDL_FRect KeyG = {327, 100, 60, 200};
+    SDL_FRect KeyA = {265, 100, 60, 200};
+    SDL_FRect KeyB = {203, 100, 60, 200};
+    SDL_FRect KeyC2= {141, 100, 60, 200};
     SDL_Window *window = NULL;
     SDL_Renderer *renderer = NULL;
     
@@ -56,8 +63,29 @@ int main(int argc, char *argv[]) {
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);
 
-        SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
-        SDL_RenderFillRect(renderer, &square);
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(renderer, &KeyC);
+
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(renderer, &KeyD);
+
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(renderer, &KeyE);
+
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(renderer, &KeyF);
+
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(renderer, &KeyG);
+
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(renderer, &KeyA);
+
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(renderer, &KeyB);
+
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderFillRect(renderer, &KeyC2);
 
         SDL_RenderPresent(renderer);
     }

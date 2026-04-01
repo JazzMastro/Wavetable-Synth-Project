@@ -19,14 +19,17 @@ int main(int argc, char *argv[]) {
     SDL_FRect KeyF = {327, 100, 60, 200};
     SDL_FRect KeyFs = {375, 100, 30, 150};
     SDL_FRect KeyG = {389, 100, 60, 200};
-    //SDL_FRect KeyGs = {};
+    SDL_FRect KeyGs = {436, 100, 30, 150};
     SDL_FRect KeyA = {451, 100, 60, 200};
-    //SDL_FRect KeyAs = {};
+    SDL_FRect KeyAs = {500, 100, 30, 150};
     SDL_FRect KeyB = {513, 100, 60, 200};
     SDL_FRect KeyC2= {575, 100, 60, 200};
     SDL_Window *window = NULL;
     SDL_Renderer *renderer = NULL;
     
+    
+    
+
     // 1. Initialize SDL (video subsystem)
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         printf("SDL could not initialize! %s\n", SDL_GetError());
@@ -63,7 +66,54 @@ int main(int argc, char *argv[]) {
             if (event.type == SDL_EVENT_QUIT) {
                 running = 0;
             }
+            if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+            SDL_FPoint click = {event.button.x, event.button.y};
+        
+            //Major keys
+            if (SDL_PointInRectFloat(&click, &KeyC)) {
+                printf("C pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyD)) {
+                printf("D pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyE)) {
+                printf("E pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyF)) {
+                printf("F pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyG)) {
+                printf("G pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyA)) {
+                printf("A pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyB)) {
+                printf("B pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyC2)) {
+                printf("C pressed\n");
+            }
+            
+            //Minor keys
+            if (SDL_PointInRectFloat(&click, &KeyCs)) {
+                printf("Cs pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyDs)) {
+                printf("Ds pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyFs)) {
+                printf("Fs pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyGs)) {
+                printf("Gs pressed\n");
+            }
+            if (SDL_PointInRectFloat(&click, &KeyAs)) {
+                printf("As pressed\n");
+            }
+            }
         }
+        
 
         //Major keys:
 
@@ -79,7 +129,7 @@ int main(int argc, char *argv[]) {
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         SDL_RenderFillRect(renderer, &KeyE);
 
-        SDL_SetRenderDrawColor(renderer, 255, 255, 0, 255);
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         SDL_RenderFillRect(renderer, &KeyF);
 
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
@@ -98,17 +148,24 @@ int main(int argc, char *argv[]) {
 
         //Sharp keys:
 
-        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 251);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
         SDL_RenderFillRect(renderer, &KeyCs);
 
-        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 251);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
         SDL_RenderFillRect(renderer, &KeyDs);
 
-        SDL_SetRenderDrawColor(renderer, 255, 0, 0, 251);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
         SDL_RenderFillRect(renderer, &KeyFs);
+
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        SDL_RenderFillRect(renderer, &KeyGs);
+
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+        SDL_RenderFillRect(renderer, &KeyAs);
         //
 
         SDL_RenderPresent(renderer);
+        
     }
 
     // 5. Cleanup

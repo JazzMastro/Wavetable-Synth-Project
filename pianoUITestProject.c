@@ -9,6 +9,7 @@
 
 int main(int argc, char *argv[]) {
 
+    int keyCheck = 0;
     int running = 1;
     SDL_Event event;
     SDL_FRect KeyC = {141, 100, 60, 200};
@@ -69,48 +70,59 @@ int main(int argc, char *argv[]) {
             if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
             SDL_FPoint click = {event.button.x, event.button.y};
         
-            //Major keys
-            if (SDL_PointInRectFloat(&click, &KeyC)) {
-                printf("C pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyD)) {
-                printf("D pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyE)) {
-                printf("E pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyF)) {
-                printf("F pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyG)) {
-                printf("G pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyA)) {
-                printf("A pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyB)) {
-                printf("B pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyC2)) {
-                printf("C pressed\n");
-            }
+                //Minor keys
+                if (SDL_PointInRectFloat(&click, &KeyCs)) {
+                    printf("Cs pressed\n");
+                    keyCheck++;
+                }
+                if (SDL_PointInRectFloat(&click, &KeyDs)) {
+                    printf("Ds pressed\n");
+                    keyCheck++;
+                }
+                if (SDL_PointInRectFloat(&click, &KeyFs)) {
+                    printf("Fs pressed\n");
+                    keyCheck++;
+                }
+                if (SDL_PointInRectFloat(&click, &KeyGs)) {
+                    printf("Gs pressed\n");
+                    keyCheck++;
+                }
+                if (SDL_PointInRectFloat(&click, &KeyAs)) {
+                    printf("As pressed\n");
+                    keyCheck++;
+                }
+
+                //Major keys
+                if (keyCheck > 0) {
+                    keyCheck = 0;
+                    continue;
+                } else {
+                    if (SDL_PointInRectFloat(&click, &KeyC)) {
+                        printf("C pressed\n");
+                    }
+                    if (SDL_PointInRectFloat(&click, &KeyD)) {
+                        printf("D pressed\n");
+                    }
+                    if (SDL_PointInRectFloat(&click, &KeyE)) {
+                        printf("E pressed\n");
+                    }
+                    if (SDL_PointInRectFloat(&click, &KeyF)) {
+                        printf("F pressed\n");
+                    }
+                    if (SDL_PointInRectFloat(&click, &KeyG)) {
+                        printf("G pressed\n");
+                    }
+                    if (SDL_PointInRectFloat(&click, &KeyA)) {
+                        printf("A pressed\n");
+                    }
+                    if (SDL_PointInRectFloat(&click, &KeyB)) {
+                        printf("B pressed\n");
+                    }
+                    if (SDL_PointInRectFloat(&click, &KeyC2)) {
+                        printf("C pressed\n");
+                    }
+                }
             
-            //Minor keys
-            if (SDL_PointInRectFloat(&click, &KeyCs)) {
-                printf("Cs pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyDs)) {
-                printf("Ds pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyFs)) {
-                printf("Fs pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyGs)) {
-                printf("Gs pressed\n");
-            }
-            if (SDL_PointInRectFloat(&click, &KeyAs)) {
-                printf("As pressed\n");
-            }
             }
         }
         

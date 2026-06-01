@@ -1,7 +1,12 @@
 #include <stdio.h>
+#include <string.h>
+#include <SDL3/SDL_mutex.h>
 #include <math.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+
+int black[] = {1, 3, 6, 8, 10}; //sharp keys
+int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
 
 //cd /c/Users/nanna/GitRepos/SoundTestProject/SoundTestProject
 //gcc pianoUITestProject.c -o pianoUITestProject -lSDL3 -lm
@@ -78,8 +83,9 @@ int main(int argc, char *argv[]) {
             SDL_FPoint click = {event.button.x, event.button.y};
                 
             int hit = -1;
-            int black[] = {1, 3, 6, 8, 10}; //sharp keys
             
+            
+            //black keys
             for (int i = 0; i < 5; i++) {
                 if (SDL_PointInRectFloat(&click, &keys[black[i]])) {
                     hit = black[i];
@@ -87,6 +93,7 @@ int main(int argc, char *argv[]) {
                 }
             }
 
+            //white keys
             if (hit == -1) {
                 int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
                 for (int i = 0; i < 8; i++) {
@@ -97,6 +104,7 @@ int main(int argc, char *argv[]) {
                 }
             }
 
+            //marks held keys
             if (hit != -1) keysheld[hit] = 1;
             }
 
@@ -104,6 +112,25 @@ int main(int argc, char *argv[]) {
                 memset(keysheld, 0, sizeof(keysheld));
             }
         
+        }
+
+            // Draw white keys
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        for (int i = 0; i < 8; i++) {
+            SDL_RenderFillRect(renderer, &keys[white[i]]);
+        }
+
+        // Draw white key outlines
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        for (int i = 0; i < 8; i++) {
+            SDL_RenderRect(renderer, &keys[white[i]]);
+        }
+
+        // Draw black keys on top
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        int black[] = {1, 3, 6, 8, 10};
+        for (int i = 0; i < 5; i++) {
+            SDL_RenderFillRect(renderer, &keys[black[i]]);
         }
 
         SDL_RenderPresent(renderer);

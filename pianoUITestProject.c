@@ -1,9 +1,15 @@
 #include <stdio.h>
 #include <string.h>
+#include "shared.h"
 #include <SDL3/SDL_mutex.h>
 #include <math.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+
+SDL_Mutex *keysheld_mutex = NULL;
+//this is the variable that is passed to the other file to know what notes to generate
+//C = 0, cs = 1 etc
+int keysheld[13] = {0};
 
 int black[] = {1, 3, 6, 8, 10}; //sharp keys
 int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
@@ -13,6 +19,8 @@ int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
 //./pianoUITestProject
 
 int main(int argc, char *argv[]) {
+
+    keysheld_mutex = SDL_CreateMutex();
 
     int keyCheck = 0;
     int running = 1;
@@ -64,10 +72,6 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-        
-    //this is the variable that is passed to the other file to know what notes to generate
-    //C = 0, cs = 1 etc
-    int keysheld[13] = {0};
 
     //this is for the key structures themselves to make click event detection easier
     SDL_FRect keys[13] = {KeyC, KeyCs, KeyD, KeyDs, KeyE, KeyF, KeyFs, KeyG, KeyGs, KeyA, KeyAs, KeyB, KeyC2};
@@ -76,6 +80,7 @@ int main(int argc, char *argv[]) {
     // 4. Main input loop
     while (running) {
         while (SDL_PollEvent(&event)) {
+
             if (event.type == SDL_EVENT_QUIT) {
                 running = 0;
             }
@@ -95,7 +100,6 @@ int main(int argc, char *argv[]) {
 
             //white keys
             if (hit == -1) {
-                int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
                 for (int i = 0; i < 8; i++) {
                     if (SDL_PointInRectFloat(&click, &keys[white[i]])) {
                         hit = white[i];
@@ -105,13 +109,18 @@ int main(int argc, char *argv[]) {
             }
 
             //marks held keys
+            SDL_LockMutex(keysheld_mutex);
             if (hit != -1) keysheld[hit] = 1;
+            SDL_UnlockMutex(keysheld_mutex);
             }
 
+            
             if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
+                SDL_LockMutex(keysheld_mutex);
                 memset(keysheld, 0, sizeof(keysheld));
+                SDL_UnlockMutex(keysheld_mutex);
             }
-        
+            
         }
 
             // Draw white keys
@@ -128,7 +137,6 @@ int main(int argc, char *argv[]) {
 
         // Draw black keys on top
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-        int black[] = {1, 3, 6, 8, 10};
         for (int i = 0; i < 5; i++) {
             SDL_RenderFillRect(renderer, &keys[black[i]]);
         }

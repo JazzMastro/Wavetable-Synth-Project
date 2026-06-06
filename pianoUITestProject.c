@@ -15,8 +15,8 @@ int black[] = {1, 3, 6, 8, 10}; //sharp keys
 int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
 
 //cd /c/Users/nanna/GitRepos/SoundTestProject/SoundTestProject
-//gcc pianoUITestProject.c -o pianoUITestProject -lSDL3 -lm
-//./pianoUITestProject
+//gcc pianoUITestProject.c testwave.c -o piano -lSDL3 -lportaudio -lm
+//./piano
 
 int audioThread(void *data) {
     run();

@@ -1,36 +1,72 @@
 #include <stdio.h>
 #include <stdint.h>
+#include "shared.h"
 #include <string.h>
 #include <math.h>
 #include <portaudio.h>
+#define SAMPLE_RATE 44100
+#define BUFFER_SIZE 256
 #define M_PI 3.14159265358979323846
 
-typedef struct x {
-    double freq;
-    double semitones;
-    int phase;
-} x;
+typedef struct {
+    double phase;
+    double frequency;
+} AudioData;
 
-int callback(x * strc) {
-    ; 
+int audioCallback(const void *input, void *output, unsigned long frameCount, const PaStreamCallbackTimeInfo *timeInfo, PaStreamCallbackFlags statusFlags, void *userData) {
+    AudioData *data = (AudioData *)userData;
+
+    int semitones = -1;
+
+    SDL_LockMutex(keysheld_mutex);
+    for (int i = 0; i < 13; i++) {
+        if (keysheld[i] == 1) {
+            semitones = i;
+            break;
+        }
+    }
+    SDL_UnlockMutex(keysheld_mutex);
+
+    if (semitones == -1) {
+        float * out = (float *)output;
+        for (int i = 0; i < BUFFER_SIZE; i++) {
+            out[i] = 0.0f;
+        }
+        return paContinue;
+    }
+
+    data->frequency = 261.63 * pow(2.0, (double)semitones/12.0);
+
+    float *out = (float *)output;
+
+    for (int i = 0; i < BUFFER_SIZE; i++) {
+        out[i] = (float)sin(data->phase) * 0.5f;
+        data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;
+    }
+    return paContinue;
 }
 
-int main() {
-
-    double freq = 0;
-    double semitones = 0;
-
-    x * strc = malloc(sizeof(x));
-
-    //Here i will retrieve the semitone from the piano file//
-
-    freq = 440.0 * pow(2.0, semitones/12.0);
-
-    //After freq is calculated store it in strc->freq
+void run() {
     
 
-    callback(strc);
+    AudioData data = {0};
 
+    //starting at 261.63 because in the keysheld array from the ui file, C4 is at position 0 while A4 is at position 9
+    
 
-    return 0;
+    Pa_Initialize();
+
+    PaStream * stream;
+    Pa_OpenDefaultStream(&stream, 0, 1, paFloat32, SAMPLE_RATE, BUFFER_SIZE, audioCallback, &data);
+
+    Pa_StartStream(stream);
+
+    while(1) {
+        Pa_Sleep(100);
+    }
+
+    Pa_StopStream(stream);
+    Pa_CloseStream(stream);
+    Pa_Terminate();
+
 }

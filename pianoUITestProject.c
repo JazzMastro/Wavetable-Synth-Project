@@ -18,7 +18,14 @@ int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
 //gcc pianoUITestProject.c -o pianoUITestProject -lSDL3 -lm
 //./pianoUITestProject
 
+int audioThread(void *data) {
+    run();
+    return 0;
+}
+
 int main(int argc, char *argv[]) {
+
+    SDL_Thread * thread = SDL_CreateThread(audioThread, "audio", NULL);
 
     keysheld_mutex = SDL_CreateMutex();
 
@@ -72,10 +79,10 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    
 
     //this is for the key structures themselves to make click event detection easier
     SDL_FRect keys[13] = {KeyC, KeyCs, KeyD, KeyDs, KeyE, KeyF, KeyFs, KeyG, KeyGs, KeyA, KeyAs, KeyB, KeyC2};
-
 
     // 4. Main input loop
     while (running) {

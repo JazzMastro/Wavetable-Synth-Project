@@ -6,4 +6,6 @@
 extern int keysheld[13];
 extern SDL_Mutex *keysheld_mutex;
 
+void run();
+
 #endif

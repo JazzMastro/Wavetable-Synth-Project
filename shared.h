@@ -6,6 +6,9 @@
 extern int keysheld[13];
 extern SDL_Mutex *keysheld_mutex;
 
+extern int octave;
+extern SDL_Mutex *octave_mutex;
+
 void run();
 
 #endif

@@ -7,9 +7,18 @@
 #include <SDL3/SDL_main.h>
 
 SDL_Mutex *keysheld_mutex = NULL;
+SDL_Mutex *octave_mutex = NULL;
+
 //this is the variable that is passed to the other file to know what notes to generate
 //C = 0, cs = 1 etc
 int keysheld[13] = {0};
+int octave = 4;
+
+//variables for altering the key and button colors when pressed
+//tracks tick when button is pressed
+Uint64 dButtonPressTime = 0;
+Uint64 uButtonPressTime = 0;
+
 
 int black[] = {1, 3, 6, 8, 10}; //sharp keys
 int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
@@ -28,10 +37,15 @@ int main(int argc, char *argv[]) {
     SDL_Thread * thread = SDL_CreateThread(audioThread, "audio", NULL);
 
     keysheld_mutex = SDL_CreateMutex();
+    octave_mutex = SDL_CreateMutex();
 
     int keyCheck = 0;
     int running = 1;
     SDL_Event event;
+
+    //octave buttons
+    SDL_FRect dOct = { 175, 320, 50, 50};
+    SDL_FRect uOct = { 230, 320, 50, 50};
 
     //declaring keys and there size and pos
     SDL_FRect KeyC = {141, 100, 60, 200};
@@ -84,6 +98,9 @@ int main(int argc, char *argv[]) {
     //this is for the key structures themselves to make click event detection easier
     SDL_FRect keys[13] = {KeyC, KeyCs, KeyD, KeyDs, KeyE, KeyF, KeyFs, KeyG, KeyGs, KeyA, KeyAs, KeyB, KeyC2};
 
+    
+    //ticks for color change in buttons
+    Uint64 start = SDL_GetTicks();
     // 4. Main input loop
     while (running) {
         while (SDL_PollEvent(&event)) {
@@ -95,7 +112,15 @@ int main(int argc, char *argv[]) {
             SDL_FPoint click = {event.button.x, event.button.y};
                 
             int hit = -1;
-            
+
+            if (SDL_PointInRectFloat(&click, &dOct)) {
+                octave--;
+                dButtonPressTime = SDL_GetTicks();
+            }
+            if (SDL_PointInRectFloat(&click, &uOct)) {
+                octave++;
+                uButtonPressTime = SDL_GetTicks();
+            }
             
             //black keys
             for (int i = 0; i < 5; i++) {
@@ -129,8 +154,28 @@ int main(int argc, char *argv[]) {
             }
             
         }
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); // background color
+        SDL_RenderClear(renderer);
 
-            // Draw white keys
+        // Draw Octave buttons 
+        // Controls color change when pressed
+        if (SDL_GetTicks() - dButtonPressTime < 75) { //checks if button was pressed
+            SDL_SetRenderDrawColor(renderer, 255, 25, 200, 255);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 0, 25, 200, 255);
+        }
+        SDL_RenderFillRect(renderer, &dOct);
+
+
+        if (SDL_GetTicks() - uButtonPressTime < 75) { //checks if button was pressed
+            SDL_SetRenderDrawColor(renderer, 255, 25, 200, 255);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 0, 25, 200, 255);
+        }
+        SDL_RenderFillRect(renderer, &uOct);
+        
+
+        // Draw white keys
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         for (int i = 0; i < 8; i++) {
             SDL_RenderFillRect(renderer, &keys[white[i]]);
@@ -149,6 +194,7 @@ int main(int argc, char *argv[]) {
         }
 
         SDL_RenderPresent(renderer);
+
     }    
 
     // 5. Cleanup

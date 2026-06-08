@@ -18,6 +18,23 @@ int audioCallback(const void *input, void *output, unsigned long frameCount, con
 
     int semitones = -1;
 
+    int temp = octave;
+    float octChange = 1;
+
+    SDL_LockMutex(octave_mutex);
+    while (temp != 4) {
+        if (temp > 4) {
+            octChange = octChange * 2;
+            temp--;
+
+        } else if (temp < 4) {
+            octChange = octChange / 2;
+            temp++;
+
+        }
+    }
+    SDL_UnlockMutex(octave_mutex);
+
     SDL_LockMutex(keysheld_mutex);
     for (int i = 0; i < 13; i++) {
         if (keysheld[i] == 1) {
@@ -35,7 +52,7 @@ int audioCallback(const void *input, void *output, unsigned long frameCount, con
         return paContinue;
     }
 
-    data->frequency = 261.63 * pow(2.0, (double)semitones/12.0);
+    data->frequency = (261.63 * pow(2.0, (double)semitones/12.0)) * octChange;
 
     float *out = (float *)output;
 
@@ -53,7 +70,6 @@ void run() {
 
     //starting at 261.63 because in the keysheld array from the ui file, C4 is at position 0 while A4 is at position 9
     
-
     Pa_Initialize();
 
     PaStream * stream;

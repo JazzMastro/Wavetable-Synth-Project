@@ -18,7 +18,9 @@ int octave = 4;
 //tracks tick when button is pressed
 Uint64 dButtonPressTime = 0;
 Uint64 uButtonPressTime = 0;
-
+// For white keys
+Uint64 wButtonPressTime = 0;
+int wKeyColorChangeTrack = -1;
 
 int black[] = {1, 3, 6, 8, 10}; //sharp keys
 int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
@@ -135,6 +137,8 @@ int main(int argc, char *argv[]) {
                 for (int i = 0; i < 8; i++) {
                     if (SDL_PointInRectFloat(&click, &keys[white[i]])) {
                         hit = white[i];
+                        wButtonPressTime = SDL_GetTicks();
+                        wKeyColorChangeTrack = i;
                         break;
                     }
                 }
@@ -176,8 +180,26 @@ int main(int argc, char *argv[]) {
         
 
         // Draw white keys
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        //SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         for (int i = 0; i < 8; i++) {
+            if (wKeyColorChangeTrack == i) {
+                if (keysheld[white[i]] == 1) {
+                    SDL_SetRenderDrawColor(renderer, 255, 51, 255, 255);
+                } else {
+                    SDL_SetRenderDrawColor(renderer, 102, 178, 255, 255);
+                }
+                /*
+                if (SDL_GetTicks() - wButtonPressTime < 75) { //checks if button was pressed
+                    SDL_SetRenderDrawColor(renderer, 255, 25, 200, 255);
+                } else {
+                    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+                }
+                */
+            } else {
+                SDL_SetRenderDrawColor(renderer, 102, 178, 255, 255);
+            }
+
+
             SDL_RenderFillRect(renderer, &keys[white[i]]);
         }
 
@@ -194,7 +216,6 @@ int main(int argc, char *argv[]) {
         }
 
         SDL_RenderPresent(renderer);
-
     }    
 
     // 5. Cleanup

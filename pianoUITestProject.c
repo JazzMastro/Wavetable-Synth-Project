@@ -5,6 +5,8 @@
 #include <math.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
+
 
 SDL_Mutex *keysheld_mutex = NULL;
 SDL_Mutex *octave_mutex = NULL;
@@ -21,6 +23,7 @@ Uint64 uButtonPressTime = 0;
 // For white keys
 Uint64 wButtonPressTime = 0;
 int wKeyColorChangeTrack = -1;
+int bKeyColorChangeTrack = -1;
 
 int black[] = {1, 3, 6, 8, 10}; //sharp keys
 int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
@@ -95,7 +98,10 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    
+    SDL_Texture *testButton = IMG_LoadTexture(renderer, "testbutton.png");
+    if (!testButton) {
+        printf("Failed to load image: %s\n", SDL_GetError());
+    }
 
     //this is for the key structures themselves to make click event detection easier
     SDL_FRect keys[13] = {KeyC, KeyCs, KeyD, KeyDs, KeyE, KeyF, KeyFs, KeyG, KeyGs, KeyA, KeyAs, KeyB, KeyC2};
@@ -128,6 +134,7 @@ int main(int argc, char *argv[]) {
             for (int i = 0; i < 5; i++) {
                 if (SDL_PointInRectFloat(&click, &keys[black[i]])) {
                     hit = black[i];
+                    bKeyColorChangeTrack = i;
                     break;
                 }
             }
@@ -137,7 +144,7 @@ int main(int argc, char *argv[]) {
                 for (int i = 0; i < 8; i++) {
                     if (SDL_PointInRectFloat(&click, &keys[white[i]])) {
                         hit = white[i];
-                        wButtonPressTime = SDL_GetTicks();
+                        //wButtonPressTime = SDL_GetTicks();
                         wKeyColorChangeTrack = i;
                         break;
                     }
@@ -180,23 +187,15 @@ int main(int argc, char *argv[]) {
         
 
         // Draw white keys
-        //SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         for (int i = 0; i < 8; i++) {
             if (wKeyColorChangeTrack == i) {
                 if (keysheld[white[i]] == 1) {
-                    SDL_SetRenderDrawColor(renderer, 255, 51, 255, 255);
+                    SDL_SetRenderDrawColor(renderer, 255, 51, 255, 255); // color when held
                 } else {
-                    SDL_SetRenderDrawColor(renderer, 102, 178, 255, 255);
+                    SDL_SetRenderDrawColor(renderer, 201, 238, 255, 1); // passive color
                 }
-                /*
-                if (SDL_GetTicks() - wButtonPressTime < 75) { //checks if button was pressed
-                    SDL_SetRenderDrawColor(renderer, 255, 25, 200, 255);
-                } else {
-                    SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-                }
-                */
             } else {
-                SDL_SetRenderDrawColor(renderer, 102, 178, 255, 255);
+                SDL_SetRenderDrawColor(renderer, 201, 238, 255, 1); // passive color
             }
 
 
@@ -204,16 +203,31 @@ int main(int argc, char *argv[]) {
         }
 
         // Draw white key outlines
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_SetRenderDrawColor(renderer, 100, 0, 0, 255);
         for (int i = 0; i < 8; i++) {
             SDL_RenderRect(renderer, &keys[white[i]]);
         }
 
         // Draw black keys on top
-        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_SetRenderDrawColor(renderer, 100, 0, 0, 255);
         for (int i = 0; i < 5; i++) {
+
+            if (bKeyColorChangeTrack == i) {
+                if (keysheld[black[i]] == 1) {
+                    SDL_SetRenderDrawColor(renderer, 0, 10, 150, 1); // color when held
+                } else {
+                    SDL_SetRenderDrawColor(renderer, 0, 4, 53, 1); // passive color
+                }
+            } else {
+                SDL_SetRenderDrawColor(renderer, 0, 4, 53, 1); // passive color
+            }
+
             SDL_RenderFillRect(renderer, &keys[black[i]]);
         }
+
+        // Render Button Image
+        SDL_FRect testButtonDest = {300, 300, 100, 100};
+        SDL_RenderTexture(renderer, testButton, NULL, &testButtonDest);
 
         SDL_RenderPresent(renderer);
     }    
@@ -221,6 +235,7 @@ int main(int argc, char *argv[]) {
     // 5. Cleanup
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
+    SDL_DestroyTexture(testButton);
     SDL_Quit();
 
     return 0;

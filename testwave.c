@@ -52,8 +52,14 @@ int audioCallback(const void *input, void *output, unsigned long frameCount, con
         return paContinue;
     }
 
+    //it is important to note that in this context frequency technically doesn't need to be in the struct at all since it is calculated
+    //in this function and used to create the buffer
+    //however phase MUST be in the struct because its value must be tracked across each iteration of this function.
     data->frequency = (261.63 * pow(2.0, (double)semitones/12.0)) * octChange;
 
+
+    //creates a pointer to "output" which is PortAudios buffer. Essentially out is being assinged the output buffers memory
+    //therefore when we edit "out", it edits the defualt buffer and creates our new buffer
     float *out = (float *)output;
 
     for (int i = 0; i < BUFFER_SIZE; i++) {

@@ -9,6 +9,8 @@ extern SDL_Mutex *keysheld_mutex;
 extern int octave;
 extern SDL_Mutex *octave_mutex;
 
+extern int selWave;
+
 void run();
 
 #endif

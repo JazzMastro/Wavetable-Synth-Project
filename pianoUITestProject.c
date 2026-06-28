@@ -5,7 +5,7 @@
 #include <math.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
-#include <SDL3_image/SDL_image.h>
+//#include <SDL3_image/SDL_image.h>
 
 
 SDL_Mutex *keysheld_mutex = NULL;
@@ -15,6 +15,7 @@ SDL_Mutex *octave_mutex = NULL;
 //C = 0, cs = 1 etc
 int keysheld[13] = {0};
 int octave = 4;
+int selWave = 1;
 
 //variables for altering the key and button colors when pressed
 //tracks tick when button is pressed
@@ -49,8 +50,14 @@ int main(int argc, char *argv[]) {
     SDL_Event event;
 
     //octave buttons
-    SDL_FRect dOct = { 175, 320, 50, 50};
-    SDL_FRect uOct = { 230, 320, 50, 50};
+    SDL_FRect dOct = { 175, 40, 50, 50};
+    SDL_FRect uOct = { 230, 40, 50, 50};
+
+    //waveform buttons
+    SDL_FRect sin = {175, 320, 50, 50};
+    SDL_FRect saw = {230, 320, 50, 50};
+    SDL_FRect sqr = {285, 320, 50, 50};
+    SDL_FRect tri = {340, 320, 50, 50};
 
     //declaring keys and there size and pos
     SDL_FRect KeyC = {141, 100, 60, 200};
@@ -98,10 +105,11 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
+    /*
     SDL_Texture *testButton = IMG_LoadTexture(renderer, "testbutton.png");
     if (!testButton) {
         printf("Failed to load image: %s\n", SDL_GetError());
-    }
+    } */
 
     //this is for the key structures themselves to make click event detection easier
     SDL_FRect keys[13] = {KeyC, KeyCs, KeyD, KeyDs, KeyE, KeyF, KeyFs, KeyG, KeyGs, KeyA, KeyAs, KeyB, KeyC2};
@@ -120,7 +128,8 @@ int main(int argc, char *argv[]) {
             SDL_FPoint click = {event.button.x, event.button.y};
                 
             int hit = -1;
-
+            
+            // octave button click event
             if (SDL_PointInRectFloat(&click, &dOct)) {
                 octave--;
                 dButtonPressTime = SDL_GetTicks();
@@ -128,6 +137,20 @@ int main(int argc, char *argv[]) {
             if (SDL_PointInRectFloat(&click, &uOct)) {
                 octave++;
                 uButtonPressTime = SDL_GetTicks();
+            }
+
+            // waveform button click event
+            if (SDL_PointInRectFloat(&click, &sin)) {
+                selWave = 1;
+            }
+            if (SDL_PointInRectFloat(&click, &saw)) {
+                selWave = 2;
+            }
+            if (SDL_PointInRectFloat(&click, &sqr)) {
+                selWave = 3;
+            }
+            if (SDL_PointInRectFloat(&click, &tri)) {
+                selWave = 4;
             }
             
             //black keys
@@ -170,7 +193,7 @@ int main(int argc, char *argv[]) {
 
         // Draw Octave buttons 
         // Controls color change when pressed
-        if (SDL_GetTicks() - dButtonPressTime < 75) { //checks if button was pressed
+        if (SDL_GetTicks() - dButtonPressTime < 100) { //checks if button was pressed
             SDL_SetRenderDrawColor(renderer, 255, 25, 200, 255);
         } else {
             SDL_SetRenderDrawColor(renderer, 0, 25, 200, 255);
@@ -178,13 +201,13 @@ int main(int argc, char *argv[]) {
         SDL_RenderFillRect(renderer, &dOct);
 
 
-        if (SDL_GetTicks() - uButtonPressTime < 75) { //checks if button was pressed
+        if (SDL_GetTicks() - uButtonPressTime < 100) { //checks if button was pressed
             SDL_SetRenderDrawColor(renderer, 255, 25, 200, 255);
         } else {
             SDL_SetRenderDrawColor(renderer, 0, 25, 200, 255);
         }
         SDL_RenderFillRect(renderer, &uOct);
-        
+        // ^^^ ocatave buttons ^^^
 
         // Draw white keys
         for (int i = 0; i < 8; i++) {
@@ -226,8 +249,54 @@ int main(int argc, char *argv[]) {
         }
 
         // Render Button Image
+        /*
         SDL_FRect testButtonDest = {300, 300, 100, 100};
         SDL_RenderTexture(renderer, testButton, NULL, &testButtonDest);
+        */
+
+        // Draws waveform buttons
+        if (selWave == 1) {  //sin
+            SDL_SetRenderDrawColor(renderer, 200, 0, 0, 255);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 50, 50, 50, 200);
+        }
+        SDL_RenderFillRect(renderer, &sin);
+
+
+        if (selWave == 2) {  //saw
+            SDL_SetRenderDrawColor(renderer, 200, 0, 0, 255);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 50, 50, 50, 200);
+        }
+        SDL_RenderFillRect(renderer, &saw);
+
+        if (selWave == 3) {  //sqr
+            SDL_SetRenderDrawColor(renderer, 200, 0, 0, 255);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 50, 50, 50, 200);
+        }
+        SDL_RenderFillRect(renderer, &sqr);
+
+        if (selWave == 4) {  //tri
+            SDL_SetRenderDrawColor(renderer, 200, 0, 0, 255);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 50, 50, 50, 200);
+        }
+        SDL_RenderFillRect(renderer, &tri);
+        // ^^^ waveform buttons ^^^
+
+        //sin text
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderDebugText(renderer, 180, 325, "sin");
+        //saw text
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderDebugText(renderer, 235, 325, "saw");
+        //sqr text
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderDebugText(renderer, 290, 325, "sqr");
+        //tri
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+        SDL_RenderDebugText(renderer, 345, 325, "tri");
 
         SDL_RenderPresent(renderer);
     }    
@@ -235,7 +304,7 @@ int main(int argc, char *argv[]) {
     // 5. Cleanup
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
-    SDL_DestroyTexture(testButton);
+    //SDL_DestroyTexture(testButton);
     SDL_Quit();
 
     return 0;

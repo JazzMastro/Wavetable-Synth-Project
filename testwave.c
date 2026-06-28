@@ -11,6 +11,7 @@
 typedef struct {
     double phase;
     double frequency;
+    float sawPhasePos;
 } AudioData;
 
 int audioCallback(const void *input, void *output, unsigned long frameCount, const PaStreamCallbackTimeInfo *timeInfo, PaStreamCallbackFlags statusFlags, void *userData) {
@@ -63,8 +64,27 @@ int audioCallback(const void *input, void *output, unsigned long frameCount, con
     float *out = (float *)output;
 
     for (int i = 0; i < BUFFER_SIZE; i++) {
-        out[i] = (float)sin(data->phase) * 0.5f;
-        data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;
+        if (selWave == 1) { //sin wave
+            out[i] = (float)sin(data->phase) * 0.5f; //0.5f is the volume variable :)
+            data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;
+        } else if (selWave == 2) { //saw wave
+            if (data->sawPhasePos > 1) data->sawPhasePos = -1;
+
+            out[i] = data->sawPhasePos;
+            data->sawPhasePos+= data->frequency / SAMPLE_RATE;
+
+        } else if (selWave == 3) { //square wave
+            if (sin(data->phase) > 0.5) {
+                out[i] = 1 * 0.5f;
+                data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;
+            } else {
+                out[i] = -1 * 0.5f;
+                data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;
+            }
+        } else if (selWave == 4) { //triangle wave
+
+        }
+        
     }
     return paContinue;
 }

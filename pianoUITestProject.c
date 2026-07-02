@@ -21,17 +21,15 @@ int selWave = 1;
 //tracks tick when button is pressed
 Uint64 dButtonPressTime = 0;
 Uint64 uButtonPressTime = 0;
+
 // For white keys
 Uint64 wButtonPressTime = 0;
 int wKeyColorChangeTrack = -1;
 int bKeyColorChangeTrack = -1;
 
+//key input values are stored in these arrays
 int black[] = {1, 3, 6, 8, 10}; //sharp keys
 int white[] = {0, 2, 4, 5, 7, 9, 11, 12};
-
-//cd /c/Users/nanna/GitRepos/SoundTestProject/SoundTestProject
-//gcc pianoUITestProject.c testwave.c -o piano -lSDL3 -lportaudio -lm
-//./piano
 
 int audioThread(void *data) {
     run();
@@ -167,7 +165,6 @@ int main(int argc, char *argv[]) {
                 for (int i = 0; i < 8; i++) {
                     if (SDL_PointInRectFloat(&click, &keys[white[i]])) {
                         hit = white[i];
-                        //wButtonPressTime = SDL_GetTicks();
                         wKeyColorChangeTrack = i;
                         break;
                     }
@@ -180,7 +177,7 @@ int main(int argc, char *argv[]) {
             SDL_UnlockMutex(keysheld_mutex);
             }
 
-            
+            //clear keysheld array when click is complete
             if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
                 SDL_LockMutex(keysheld_mutex);
                 memset(keysheld, 0, sizeof(keysheld));

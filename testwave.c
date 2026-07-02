@@ -12,6 +12,8 @@ typedef struct {
     double phase;
     double frequency;
     float sawPhasePos;
+    float triPhasePos;
+    int tridir;
 } AudioData;
 
 int audioCallback(const void *input, void *output, unsigned long frameCount, const PaStreamCallbackTimeInfo *timeInfo, PaStreamCallbackFlags statusFlags, void *userData) {
@@ -70,8 +72,8 @@ int audioCallback(const void *input, void *output, unsigned long frameCount, con
         } else if (selWave == 2) { //saw wave
             if (data->sawPhasePos > 1) data->sawPhasePos = -1;
 
-            out[i] = data->sawPhasePos;
-            data->sawPhasePos+= data->frequency / SAMPLE_RATE;
+            out[i] = data->sawPhasePos * 0.5f;
+            data->sawPhasePos+= (data->frequency / SAMPLE_RATE);
 
         } else if (selWave == 3) { //square wave
             if (sin(data->phase) > 0.5) {
@@ -82,7 +84,17 @@ int audioCallback(const void *input, void *output, unsigned long frameCount, con
                 data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;
             }
         } else if (selWave == 4) { //triangle wave
+            out[i] = data->triPhasePos * 0.5f;
+            data->triPhasePos += (data->frequency / SAMPLE_RATE) * data->tridir;
 
+            if (data->triPhasePos > 1.0f) {
+                data->triPhasePos = 1.0f;
+                data->tridir = -1.0f;
+            } 
+            else if (data->triPhasePos < -1.0f) {
+                data->triPhasePos = -1.0f;
+                data->tridir = 1.0f;
+            }
         }
         
     }
@@ -93,6 +105,7 @@ void run() {
     
 
     AudioData data = {0};
+    data.tridir = 1.0f; //initallizing this to 1 for the triangle wave
 
     //starting at 261.63 because in the keysheld array from the ui file, C4 is at position 0 while A4 is at position 9
     

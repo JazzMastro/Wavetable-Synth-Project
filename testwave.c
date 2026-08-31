@@ -85,7 +85,7 @@ int audioCallback(const void *input, void *output, unsigned long frameCount, con
             }
         } else if (selWave == 4) { //triangle wave
             out[i] = data->triPhasePos * 0.5f;
-            data->triPhasePos += (data->frequency / SAMPLE_RATE) * data->tridir;
+            data->triPhasePos += (data->frequency / SAMPLE_RATE) * data->tridir * 4.0f;
 
             if (data->triPhasePos > 1.0f) {
                 data->triPhasePos = 1.0f;

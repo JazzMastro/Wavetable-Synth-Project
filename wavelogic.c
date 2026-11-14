@@ -16,6 +16,19 @@ typedef struct {
     int tridir;
 } AudioData;
 
+
+float polyBlep(float t, float dt) {
+     if (t < dt) {                 // just after the reset
+        t /= dt;
+        return t + t - t * t - 1.0f;
+    } else if (t > 1.0f - dt) {   // just before the reset
+        t = (t - 1.0f) / dt;
+        return t * t + t + t + 1.0f;
+    }
+    return 0.0f; 
+}
+
+
 int audioCallback(const void *input, void *output, unsigned long frameCount, const PaStreamCallbackTimeInfo *timeInfo, PaStreamCallbackFlags statusFlags, void *userData) {
     AudioData *data = (AudioData *)userData;
 
@@ -70,12 +83,16 @@ int audioCallback(const void *input, void *output, unsigned long frameCount, con
             out[i] = (float)sin(data->phase) * 0.5f; //0.5f is the volume variable :)
             data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;
         } else if (selWave == 2) { //saw wave
-            if (data->sawPhasePos > 1) data->sawPhasePos = -1;
 
-            out[i] = data->sawPhasePos * 0.5f;
-            data->sawPhasePos+= (data->frequency / SAMPLE_RATE);
+            if (data->sawPhasePos >= 1.0f) data->sawPhasePos -= 2.0f; //snaps back to approx -1
+
+            float t = (data->sawPhasePos + 1.0f) * 0.5f;   // convert -1..1 to 0..1
+            float saw = data->sawPhasePos - polyBlep(t, data->frequency / SAMPLE_RATE);
+            out[i] = saw * 0.5f;
+            data->sawPhasePos+= 2.0f * (data->frequency / SAMPLE_RATE);
 
         } else if (selWave == 3) { //square wave
+
             if (sin(data->phase) > 0.5) {
                 out[i] = 1 * 0.5f;
                 data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;

@@ -5,7 +5,7 @@
 From the project root, run:
 
 ```sh
-gcc pianoUITestProject.c testwave.c -o piano -lSDL3 -lportaudio -lm
+gcc inputlogic.c wavelogic.c -o piano -lSDL3 -lportaudio -lm
 ```
 
 ## Run

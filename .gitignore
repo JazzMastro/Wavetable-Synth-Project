@@ -2,3 +2,6 @@ piano.exe
 testbutton.png
 Makefile
 libportaudio.dll
+SDL3.dll
+pianoUITestProject.exe
+testwave.exe

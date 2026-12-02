@@ -58,7 +58,7 @@ Navigate to the project directory in the UCRT64 terminal.
 Compile the project using:
 
 bash
-gcc input.c wave.c -o synth.exe -lSDL3 -lportaudio -lm
+gcc inputlogic.c wavelogic.c -o synth.exe -lSDL3 -lportaudio -lm
 
 Running
 

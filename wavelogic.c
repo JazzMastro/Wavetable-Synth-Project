@@ -93,12 +93,30 @@ int audioCallback(const void *input, void *output, unsigned long frameCount, con
 
         } else if (selWave == 3) { //square wave
 
-            if (sin(data->phase) > 0.5) {
-                out[i] = 1 * 0.5f;
-                data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;
-            } else {
-                out[i] = -1 * 0.5f;
-                data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;
+            float dt = (data->frequency / SAMPLE_RATE);
+
+            float phase = data->phase / (2.0f * M_PI);
+            float duty = 1.0f / 3.0f;
+
+            float sample = (phase < duty) ? 0.5f : -0.5f;
+
+            // Rising edge
+            sample += 0.5f * 2.0f * polyBlep(phase, dt);
+
+            // Falling edge
+            float t = phase - duty;
+            if (t < 0.0f) {
+                t += 1.0f;
+            }
+
+            sample -= 0.5f * 2.0f * polyBlep(t, dt);
+
+            out[i] = sample;
+
+            data->phase += (2.0 * M_PI * data->frequency) / SAMPLE_RATE;
+
+            if (data->phase >= 2.0 * M_PI) {
+                data->phase -= 2.0 * M_PI;
             }
         } else if (selWave == 4) { //triangle wave
             out[i] = data->triPhasePos * 0.5f;
